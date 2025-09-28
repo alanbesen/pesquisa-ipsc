@@ -104,7 +104,7 @@ A **Simulação de Monte Carlo** é uma técnica estatística que utiliza amostr
 
 #### O Problema da Correlação em IPSC
 
-Em competições de IPSC, observamos que **desempenhos em pistas semelhantes tendem a variar juntos**. Um atleta que tem um "dia bom" em pistas curtas tende a ter bom desempenho em outras pistas curtas do mesmo dia. Esta correlação natural não é capturada por modelos que tratam cada stage independentemente.
+Em competições de IPSC, observamos que **desempenhos em pistas semelhantes tendem a variar juntos**. Um atleta pode ter um "dia bom" em pistas curtas (onde é especialista) e um "dia ruim" em pistas longas (onde tem dificuldades), ou vice-versa. Esta correlação natural por grupos de pistas não é capturada por modelos que tratam cada stage independentemente, mas é fundamental para predizer cenários realistas de competição.
 
 #### Agrupamento de Pistas por Características
 - **Curta**: N ≤ 12 disparos (pistas de velocidade e precisão)
@@ -123,9 +123,10 @@ Uma cópula é um mecanismo matemático que **separa as distribuições individu
 
 **Por que "Leve"?**
 A dependência é propositalmente **pequena** (ρ < 0,15) para:
-- Capturar "dias bons/ruins" por tipo de pista
-- Não dominar o resultado individual
-- Manter realismo estatístico
+- Capturar "dias bons/ruins" por tipo de pista, refletindo especialização do atleta
+- Não dominar o resultado individual, mantendo variabilidade natural
+- Simular cenários realistas onde atletas podem ter dias diferentes por grupo de pista
+- Preservar as características individuais de cada atleta
 
 #### Implementação Passo a Passo
 
@@ -166,23 +167,32 @@ stage_points = amostrar_distribuição_empírica(atleta, u)
 
 #### Interpretação Prática da Correlação
 
-**Cenário 1: Dia Bom em Pistas Curtas**
+**Cenário 1: Atleta Especialista em Pistas Curtas - Dia Bom**
 - `fator_grupo[curta] = +1.5` (alto)
 - Todos os stages curtos do atleta tendem a ter performance acima da média
-- Simula um "dia bom" específico para esse tipo de pista
+- Simula um "dia bom" onde o atleta aproveita sua especialização em pistas de velocidade e precisão
+- Stages médios e longos não são afetados (grupos independentes)
 
-**Cenário 2: Dia Ruim em Pistas Longas**
+**Cenário 2: Atleta com Dificuldades em Pistas Longas - Dia Ruim**
 - `fator_grupo[longa] = -1.2` (baixo)
 - Todos os stages longos tendem a ter performance abaixo da média
-- Simula dificuldades específicas com pistas de resistência
+- Simula um "dia ruim" onde o atleta tem dificuldades com pistas de resistência e planejamento
+- Stages curtos e médios mantêm performance normal (grupos independentes)
+
+**Cenário 3: Atleta Versátil - Performance Mista**
+- `fator_grupo[curta] = +0.8`, `fator_grupo[média] = -0.5`, `fator_grupo[longa] = +1.0`
+- Simula um atleta que tem dias bons em curtas e longas, mas dificuldades em médias
+- Reflete especialização natural e variações de performance por tipo de pista
 
 #### Benefícios da Cópula Leve
 
-1. **Realismo Estatístico**: Captura correlações observadas na prática
+1. **Realismo Estatístico**: Captura correlações observadas na prática por grupos de pista
 2. **Preservação de Marginais**: Mantém distribuições individuais dos atletas
-3. **Flexibilidade**: Diferentes níveis de correlação por tipo de pista
-4. **Computacionalmente Eficiente**: Implementação simples e rápida
-5. **Interpretabilidade**: Fácil compreensão dos parâmetros
+3. **Simulação de Especialização**: Modela atletas com diferentes habilidades por tipo de pista
+4. **Flexibilidade**: Diferentes níveis de correlação por tipo de pista
+5. **Predição de Cenários**: Simula "dias bons" e "dias ruins" específicos por grupo
+6. **Computacionalmente Eficiente**: Implementação simples e rápida
+7. **Interpretabilidade**: Fácil compreensão dos parâmetros e cenários
 
 #### Exemplo Numérico
 
@@ -194,7 +204,8 @@ stage_points = amostrar_distribuição_empírica(atleta, u)
 **Se g_curta = +1.0 (dia bom em curtas):**
 - Stage 1 terá tendência a performance acima da média
 - Stages 2 e 3 não são afetados (grupos diferentes)
-- Simula cenário realista de especialização por tipo de pista
+- Simula cenário realista onde o atleta tem um "dia bom" em sua especialização (pistas curtas)
+- Permite modelar atletas que são melhores em determinados tipos de pista
 
 #### Validação Prática da Cópula Leve
 
@@ -213,9 +224,10 @@ stage_points = amostrar_distribuição_empírica(atleta, u)
 **Por que a Cópula Leve Funcionou:**
 
 1. **Captura de Especialização**: Atletas com forte performance em tipos específicos de pista mantiveram vantagem consistente
-2. **Variabilidade Realista**: A correlação leve permitiu variações naturais sem dominar os resultados individuais
-3. **Preservação de Características**: As distribuições individuais dos atletas foram mantidas, refletindo suas habilidades específicas
-4. **Simulação de Cenários**: "Dias bons" e "dias ruins" por tipo de pista foram adequadamente modelados
+2. **Modelagem de Dias Bons/Ruins**: A correlação por grupo permitiu simular cenários onde atletas têm dias diferentes por tipo de pista
+3. **Variabilidade Realista**: A correlação leve permitiu variações naturais sem dominar os resultados individuais
+4. **Preservação de Características**: As distribuições individuais dos atletas foram mantidas, refletindo suas habilidades específicas
+5. **Predição de Cenários Competitivos**: Simulou adequadamente situações onde atletas podem ter dias bons em sua especialização e dias ruins em pistas onde têm dificuldades
 
 **Comparação com Modelo Independente:**
 - **Sem correlação**: Stages tratados independentemente
@@ -264,10 +276,11 @@ Onde:
 
 A cópula leve é particularmente adequada para IPSC porque:
 
-1. **Especialização Natural**: Atletas têm diferentes habilidades por tipo de pista
-2. **Variabilidade Controlada**: "Dias bons/ruins" são específicos por tipo
-3. **Realismo Competitivo**: Reflete comportamento observado na prática
-4. **Flexibilidade**: Permite ajuste fino dos parâmetros de correlação
+1. **Especialização Natural**: Atletas têm diferentes habilidades por tipo de pista, podendo ser especialistas em curtas mas ter dificuldades em longas
+2. **Modelagem de Dias Bons/Ruins**: Permite simular cenários onde um atleta tem um "dia bom" em sua especialização e "dia ruim" em pistas onde tem dificuldades
+3. **Variabilidade Controlada**: "Dias bons/ruins" são específicos por tipo de pista, refletindo a realidade competitiva
+4. **Realismo Competitivo**: Reflete comportamento observado na prática onde atletas têm performance variável por grupo de pista
+5. **Flexibilidade**: Permite ajuste fino dos parâmetros de correlação para diferentes perfis de atleta
 
 ### Algoritmo de Simulação
 
