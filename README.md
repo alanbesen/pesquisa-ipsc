@@ -1,5 +1,5 @@
 # Sistema de Predição de Probabilidades de Vitória em IPSC
-## Análise Estatística Avançada para Competições de Tiro Esportivo
+## Análise Estatística Avançada para Competições de Tiro Prático e Esportivo
 
 ## Índice
 
@@ -40,10 +40,9 @@
    - 10.3. [Detalhes Importantes da Implementação](#detalhes-importantes-da-implementação)
    - 10.4. [Interpretação dos Resultados](#interpretação-dos-resultados)
    - 10.5. [Parâmetros de Configuração](#parâmetros-de-configuração)
-   - 10.6. [Visualizações e Gráficos](#visualizações-e-gráficos)
-   - 10.7. [Limitações do Modelo](#limitações-do-modelo)
-   - 10.8. [Intervalos de Confiança (IC 95%)](#intervalos-de-confiança-ic-95)
-   - 10.9. [Pseudocódigo Completo](#pseudocódigo-completo)
+   - 10.6. [Limitações do Modelo](#limitações-do-modelo)
+   - 10.7. [Intervalos de Confiança (IC 95%)](#intervalos-de-confiança-ic-95)
+   - 10.8. [Pseudocódigo Completo](#pseudocódigo-completo)
 
 ---
 
@@ -72,6 +71,8 @@ O IPSC (International Practical Shooting Confederation) é um esporte de precis�
 ### Fundamentos Teóricos
 
 A **Simulação de Monte Carlo** é uma técnica estatística que utiliza amostragem aleatória para modelar incertezas e estimar probabilidades. Em vez de calcular um resultado determinístico único, o método executa milhares de simulações, cada uma amostrando possíveis valores para as variáveis incertas.
+
+> **📚 Documentação Teórica Completa**: Para uma explicação detalhada dos fundamentos matemáticos, incluindo Lei dos Grandes Números, Cópula Leve e Simulação de Monte Carlo, consulte o documento [Fundamentos Teóricos](fundamentos_teoricos.md).
 
 #### Regras de Pontuação IPSC
 - **Cálculo por Stage**: `N = A + C + D + MISS` e `MaxPoints = N × 5`
@@ -477,6 +478,8 @@ Esta pesquisa abre caminho para:
 
 ## Documentação Técnica Completa
 
+> **Fundamentos Teóricos**: Para uma explicação matemática completa dos conceitos utilizados, consulte [Fundamentos Teóricos: Lei dos Grandes Números, Cópula Leve e Simulação de Monte Carlo](fundamentos_teoricos.md).
+
 ### Contexto dos Dados de Validação
 A metodologia foi desenvolvida e validada utilizando dados reais do **2025 IPSC Handgun World Shoot**, o maior evento mundial de IPSC, que reuniu **mais de 1600 atletas em 6 divisões**. Este contexto proporcionou:
 
@@ -596,27 +599,6 @@ probabilidade = vitórias_acumuladas / simulations
 - **Máximo**: 20000 simulações
 - Balanceamento entre precisão e performance
 
-### Visualizações e Gráficos
-
-#### Gráfico de Pizza (Probabilidades)
-- Mostra distribuição das chances de vitória
-- Apenas atletas com probabilidade > 0
-- Visualização intuitiva das probabilidades
-
-#### Scatter Plot (Comparação)
-- Correlação entre total atual de stage points e probabilidade de vitória
-- Hover mostra nome do atleta
-- Análise de relação entre performance atual e chances futuras
-
-#### Layout Responsivo
-- Gráficos lado a lado no desktop
-- Empilhados no mobile
-- Adaptação automática ao dispositivo
-
-#### Filtro Automático
-- Apenas atletas com probabilidade > 0 são exibidos
-- Otimização da visualização
-- Foco em competidores relevantes
 
 ### Limitações do Modelo
 
